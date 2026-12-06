@@ -98,7 +98,7 @@ python tools/trustless_audit/scripts/generate_keypair.py --role human
 
 ### アルゴリズム
 
-NIST P-256 / secp256r1（NIST FIPS 186-5準拠）。Phase 5でML-DSA-65 / CRYSTALS-Dilithium（NIST FIPS 204）への移行を実装済み。
+NIST P-256 / secp256r1（NIST FIPS 186-5準拠）。Phase 5 で ML-DSA-65 への移行を試作中（署名処理には未接続）。
 
 ---
 
@@ -124,7 +124,9 @@ assert verify_multisig(entry, {"ciso": ciso_pub, "cro": cro_pub}, threshold=2)
 
 ### Post-Quantum Cryptography (ML-DSA-65)
 
-Dual-sign with both ECDSA P-256 and ML-DSA-65 (CRYSTALS-Dilithium). Quantum-resistant.
+> **Status: prototype.** `sign_dual()` is not called by any audit path yet, has no tests, and depends on `dilithium-py`, which its author marks as educational and not for cryptographic use.
+
+Dual-sign with both ECDSA P-256 and ML-DSA-65 (CRYSTALS-Dilithium).
 
 ```bash
 pip install dilithium-py>=1.4.0
@@ -177,7 +179,9 @@ op run --env-file=tools/trustless_audit/.env.aws.1password -- \
 N個の署名者のうちM個が署名した場合のみ有効。1鍵の漏洩ではログを偽造できない。
 
 #### ポスト量子暗号（ML-DSA-65）
-ECDSA P-256とML-DSA-65の二重署名。量子コンピューターへの耐性。
+> **状態: 試作。** `sign_dual()` は監査処理から呼ばれておらず、テストもない。依存する `dilithium-py` は作者が教育用・暗号用途不可と明記している。
+
+ECDSA P-256とML-DSA-65の二重署名。
 **重要な順序**: PQC署名 → ECDSA署名の順で適用すること。
 
 鍵サイズ（ML-DSA-65）: 公開鍵 1952B、秘密鍵 4032B、署名 3309B

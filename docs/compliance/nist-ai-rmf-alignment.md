@@ -39,7 +39,7 @@ The MEASURE function analyzes and assesses AI risks using metrics, testing, and 
 |----------------|----------|-------|
 | Risk tracking and SLO monitoring | [`tools/itil5-ai-governance/monitor.sh`](../../tools/itil5-ai-governance/monitor.sh) | Monitors SLO compliance for AI governance metrics; alerts on threshold breaches |
 | Incident metrics | [`examples/incidents/`](../../examples/incidents/) | 13 documented incidents with root cause analysis; 6 resolved with verified closure criteria |
-| Audit evidence and tamper-evidence | [`tools/trustless_audit/`](../../tools/trustless_audit/) | ECDSA + ML-DSA-65 dual-signature, RFC 3161 trusted timestamps, S3 WORM storage — cryptographic proof of AI action history |
+| Audit evidence and tamper-evidence | [`tools/trustless_audit/`](../../tools/trustless_audit/) | ECDSA signatures (ML-DSA-65 dual-signature: prototype), RFC 3161 trusted timestamps, S3 WORM storage — cryptographic proof of AI action history |
 | Coverage metrics | [`tools/compliance/verify.sh`](../../tools/compliance/verify.sh) | OWASP Agentic AI coverage reporter; produces per-item status across the audit harness |
 
 ---

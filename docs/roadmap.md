@@ -31,7 +31,7 @@ To evolve from a personal AI harness (one person, one environment) into a **depl
 | **Approval expiry + co-approver + check-expiry** | ✅ Complete | `tools/itil5-ai-governance/phase-gate.sh` |
 | **Automated post-deployment monitoring** | ✅ Complete | `tools/itil5-ai-governance/monitor.sh` |
 | **Multi-Signature M-of-N** | ✅ Complete | `tools/trustless_audit/src/multisig.py` |
-| **Post-Quantum Crypto (ML-DSA-65)** | ✅ Complete | `tools/trustless_audit/src/pqc_signing.py` |
+| **Post-Quantum Crypto (ML-DSA-65)** | 🟡 Prototype — not wired into the signing pipeline; untested | `tools/trustless_audit/src/pqc_signing.py` |
 | **RFC 3161 Trusted Timestamps** | ✅ Complete | `tools/trustless_audit/src/timestamp.py` |
 | **WORM Storage (S3 Object Lock)** | ✅ Complete | `tools/trustless_audit/src/worm_storage.py` |
 | **TRiSM Privacy coverage (40% → 75%)** | ✅ Complete | `examples/hooks/pii-guard.sh` · `tools/trustless_audit/src/audit.py` |
@@ -217,15 +217,15 @@ Current state: `approvals.log` captures *who approved* but not *who owns* the AI
 | Feature | Status | Artifact |
 |---------|--------|---------|
 | **Multi-Signature (M-of-N)** | ✅ Complete | `tools/trustless_audit/src/multisig.py` |
-| **Post-Quantum Cryptography (ML-DSA-65)** | ✅ Complete | `tools/trustless_audit/src/pqc_signing.py` |
+| **Post-Quantum Cryptography (ML-DSA-65)** | 🟡 Prototype — not wired into the signing pipeline; untested | `tools/trustless_audit/src/pqc_signing.py` |
 | **RFC 3161 Trusted Timestamps** | ✅ Complete | `tools/trustless_audit/src/timestamp.py` |
 | **WORM Storage (AWS S3 Object Lock)** | ✅ Complete | `tools/trustless_audit/src/worm_storage.py` |
 | **AI Output Signing (C2PA)** | 🔲 Future | Out of scope — not selected for Phase 5 |
 
 **Key design decisions**:
 - Multi-sig: M-of-N ECDSA — single key compromise cannot forge a valid entry
-- PQC: Dual-signing (ECDSA + ML-DSA-65) for migration period; PQC signed first, ECDSA second
-- RFC 3161: default TSA freetsa.org; fallback hash verification if cert check fails
+- PQC (design, not yet active): Dual-signing (ECDSA + ML-DSA-65) for migration period; PQC signed first, ECDSA second. `sign_dual()` exists but no audit path calls it yet
+- RFC 3161: default TSA freetsa.org; if the TSA signature check fails the token is treated as invalid (no hash-only fallback)
 - WORM: S3 COMPLIANCE mode + CloudFormation template; `generate_worm_config_example()` works without AWS
 
 **Artifacts**: `multisig.py`, `pqc_signing.py`, `timestamp.py`, `worm_storage.py`, CLI scripts, `.env.aws.1password` template
@@ -699,15 +699,15 @@ ITIL 5（2026年PeopleCert）は、ITSMとしてAI Governanceを初めて必須�
 | 機能 | 状態 | 成果物 |
 |------|------|-------|
 | **マルチシグネータ（M-of-N）** | ✅ 完了 | `tools/trustless_audit/src/multisig.py` |
-| **ポスト量子暗号（ML-DSA-65）** | ✅ 完了 | `tools/trustless_audit/src/pqc_signing.py` |
+| **ポスト量子暗号（ML-DSA-65）** | 🟡 試作 — 署名処理に未接続・テストなし | `tools/trustless_audit/src/pqc_signing.py` |
 | **RFC 3161 信頼済みタイムスタンプ** | ✅ 完了 | `tools/trustless_audit/src/timestamp.py` |
 | **WORMストレージ（AWS S3 Object Lock）** | ✅ 完了 | `tools/trustless_audit/src/worm_storage.py` |
 | **AI出力署名（C2PA）** | 🔲 将来 | 今回スコープ外 |
 
 **主要な設計判断**:
 - マルチシグ: M-of-N ECDSA — 単一鍵漏洩では有効なエントリを偽造不可
-- PQC: 二重署名（ECDSA + ML-DSA-65）で移行期間を担保。**PQC署名→ECDSA署名の順序必須**
-- RFC 3161: デフォルトTSA freetsa.org、証明書検証失敗時はハッシュ一致でフォールバック
+- PQC（設計のみ・未稼働）: 二重署名（ECDSA + ML-DSA-65）で移行期間を担保。**PQC署名→ECDSA署名の順序必須**。`sign_dual()` はあるが監査処理からはまだ呼ばれていない
+- RFC 3161: デフォルトTSA freetsa.org、TSA の署名検証に失敗したトークンは無効として扱う（ハッシュ一致だけでは有効にしない）
 - WORM: S3 COMPLIANCEモード + CloudFormationテンプレート（AWSなしでもconfig例を生成可）
 
 ---

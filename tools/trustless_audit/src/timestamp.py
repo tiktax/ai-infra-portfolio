@@ -144,18 +144,17 @@ def verify_timestamp(
             valid = True
             reason = None
         except Exception as e:
-            # freetsa.org may use ECDSA certificates which causes check_timestamp
-            # to fail with a padding error in some rfc3161ng versions.
-            # We fall back to checking hash match manually.
+            # Do NOT fall back to a hash-only match: without a verified TSA
+            # signature, anyone can forge a token with the right hash and any time.
+            # (Older rfc3161ng versions may fail on ECDSA TSA certificates; upgrade
+            # rfc3161ng or use a TSA with a supported certificate instead.)
             imprint = tst_info["message_imprint"]
             stored_hash = imprint["hashed_message"].native
-            computed_hash = _sha256_of_bytes(data)
-            if stored_hash == computed_hash:
-                valid = True
-                reason = f"Hash verified (TSA cert check skipped: {e})"
-            else:
-                valid = False
-                reason = f"Hash mismatch and cert check failed: {e}"
+            hash_matches = stored_hash == _sha256_of_bytes(data)
+            valid = False
+            reason = (
+                f"TSA signature check failed (hash {'matches' if hash_matches else 'mismatch'}): {e}"
+            )
 
         # Extract TSA name if available
         tsa_name = None

@@ -171,7 +171,7 @@ they are structural limits of this attempt, and questions that remain open.
 | Who holds the signing key | In personal use: 1Password. At organizational scale, key management itself becomes a new trust center |
 | Timestamp reliability | External timestamps via RFC 3161 — but that server is trusted |
 | Signing AI output itself | Actions can be signed. Signing AI-generated content (C2PA equivalent) is not implemented |
-| Post-quantum migration | ML-DSA-65 implemented; compatibility with existing signed records is unverified |
+| Post-quantum migration | ML-DSA-65 dual-signing is a prototype: not wired into the signing pipeline, untested, and built on an educational library (dilithium-py) |
 | Hook bypass in production | Subprocess calls using `--setting-sources ""` disable all hooks at the process level. Tracked as INC-015. Mitigation: audit all Claude subprocess invocations before using hook-based enforcement as a security boundary. |
 
 ### Structural open questions
@@ -414,7 +414,7 @@ that makes retroactive alteration practically infeasible.
 
 | Area | Contents | Artifact |
 |---|---|---|
-| Signed audit infrastructure | ECDSA signing (FIPS 186-5), M-of-N multi-sig, ML-DSA-65 PQC (FIPS 204), RFC 3161 trusted timestamps, S3 Object Lock WORM | [`tools/trustless_audit/`](tools/trustless_audit/) |
+| Signed audit infrastructure | ECDSA signing (FIPS 186-5), M-of-N multi-sig, ML-DSA-65 PQC prototype, RFC 3161 trusted timestamps, S3 Object Lock WORM | [`tools/trustless_audit/`](tools/trustless_audit/) |
 | Security enforcement | 6 guardrail hooks (credential leak, PII, supply chain, MCP config, npm typosquatting, worktree guard), gitleaks CI, 1Password CLI integration | [`examples/hooks/`](examples/hooks/) · [`tests/hooks/`](tests/hooks/) |
 | ITIL 5 AI Governance | 8-activity lifecycle (Discover→Retire), 6C Capability Model, EU AI Act / Japan FSA / US SR11-7 alignment | [`tools/itil5-ai-governance/`](tools/itil5-ai-governance/) |
 | Incident management | INC→Problem→CIP→Change cycle, 13 incidents tracked, 6 permanently resolved, SLO monitoring | [`examples/incidents/`](examples/incidents/) |
@@ -481,7 +481,7 @@ Full system diagrams: [`docs/architecture.md`](docs/architecture.md)
 | Gemma4 + LiteLLM Proxy | Local LLM inference + auto-routing |
 | bash hooks | PreToolUse / PostToolUse enforcement |
 | Python + cryptography | ECDSA signing (FIPS 186-5) |
-| dilithium-py | ML-DSA-65 post-quantum signatures (FIPS 204) |
+| dilithium-py | ML-DSA-65 post-quantum signature prototype (educational library — not for production) |
 | rfc3161ng | RFC 3161 trusted timestamps |
 | boto3 + AWS S3 Object Lock | 7-year COMPLIANCE mode WORM storage |
 | gitleaks | Secret scanning in CI |

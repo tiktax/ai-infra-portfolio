@@ -117,7 +117,7 @@ AIの内部計算は依然ブラックボックスだ。しかし推論プロセ
 
 インシデントが発生したとき、必要なのは「アクションが許可されたという記録」ではない。その記録自体が改ざんされていないという証明だ——敵対的な監査、プラットフォーム移行、量子コンピューターを前にしても有効な証明が。
 
-耐量子署名（ML-DSA-65）、RFC 3161 信頼タイムスタンプ、7年間の WORM ストレージはそのために存在する。「ガバナンスの主張」と「ガバナンスの証明」の違いがここにある。
+耐量子署名（ML-DSA-65、試作段階）、RFC 3161 信頼タイムスタンプ、7年間の WORM ストレージはそのために存在する。「ガバナンスの主張」と「ガバナンスの証明」の違いがここにある。
 
 ポリシー適用ツールとこのプロジェクトは競合ではなく、補完関係にある。
 
@@ -169,7 +169,7 @@ AIの内部計算は依然ブラックボックスだ。しかし推論プロセ
 | 署名鍵を誰が持つか | 個人運用では1Passwordで管理。組織で使う場合、鍵管理自体が新たな信頼の中心になる |
 | タイムスタンプの信頼性 | RFC 3161で外部タイムスタンプを取得しているが、そのサーバーを信頼している |
 | AIの出力そのものへの署名 | 行動記録は署名できる。AIが生成したコンテンツへの署名（C2PA相当）は未実装 |
-| ポスト量子暗号への移行 | ML-DSA-65を実装したが、既存の署名済み記録との互換性は未検証 |
+| ポスト量子暗号への移行 | ML-DSA-65 の二重署名は試作段階。署名処理に未接続・テストなし・教育用ライブラリ（dilithium-py）に依存 |
 | 自動化パイプラインのセキュリティ設計 | hookに依存しないゼロトラスト設計（コンテンツ層でのスキャン）が正しいアーキテクチャ。P-004としてロードマップに登録済み。詳細: [`docs/architecture.md`](docs/architecture.md) Diagram 4 |
 
 ### 構造的な未解決
@@ -350,7 +350,7 @@ Results: 16 passed, 0 failed
 
 | 領域 | 内容 | 成果物 |
 |---|---|---|
-| 署名付き監査基盤 | ECDSA署名（FIPS 186-5）、M-of-N マルチシグ、ML-DSA-65 PQC（FIPS 204）、RFC 3161 信頼タイムスタンプ、S3 Object Lock WORM | [`tools/trustless_audit/`](tools/trustless_audit/) |
+| 署名付き監査基盤 | ECDSA署名（FIPS 186-5）、M-of-N マルチシグ、ML-DSA-65 PQC（試作）、RFC 3161 信頼タイムスタンプ、S3 Object Lock WORM | [`tools/trustless_audit/`](tools/trustless_audit/) |
 | セキュリティ強制執行 | 6種のガードレールフック（クレデンシャル漏洩・PII・サプライチェーン・MCP設定・npmタイポスクワット・worktreeガード）、gitleaks CI、1Password CLI統合 | [`examples/hooks/`](examples/hooks/) · [`tests/hooks/`](tests/hooks/) |
 | ITIL 5 AIガバナンス | 8アクティビティライフサイクル（Discover→Retire）、6C Capability Model、EU AI Act/日本FSA/US SR11-7 | [`tools/itil5-ai-governance/`](tools/itil5-ai-governance/) |
 | インシデント管理 | INC→Problem→CIP→Change サイクル、13件追跡、6件完全解消、SLO監視 | [`examples/incidents/`](examples/incidents/) |
@@ -415,7 +415,7 @@ Results: 16 passed, 0 failed
 | Gemma4 + LiteLLM Proxy | ローカルLLM推論 + 自動ルーティング |
 | bash hooks | PreToolUse / PostToolUse 強制 |
 | Python + cryptography | ECDSA署名（FIPS 186-5） |
-| dilithium-py | ML-DSA-65 ポスト量子署名（FIPS 204） |
+| dilithium-py | ML-DSA-65 ポスト量子署名の試作（教育用ライブラリ。本番用途不可） |
 | rfc3161ng | RFC 3161 信頼済みタイムスタンプ |
 | boto3 + AWS S3 Object Lock | 7年 COMPLIANCE モード WORM ストレージ |
 | gitleaks | CI でのシークレットスキャン |

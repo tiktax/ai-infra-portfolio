@@ -73,7 +73,7 @@ The full 8-layer reference: [`docs/token-optimization-layers.md`](token-optimiza
 | **Security** | INC-011/012 recurrence after fix | **0** | Measured after hook deployment |
 | **Incident mgmt** | Total incidents tracked | **13** | INC-001 – INC-013 |
 | **Incident mgmt** | Permanently resolved via CIP | **6** | CIP-001 – CIP-006 |
-| **Automation** | Scheduled agents running | **3** | retirement-countdown, job-digest-daily, weekly-itsm-review |
+| **Automation** | Scheduled agents running | **3** | weekly ITSM review and two other scheduled jobs |
 | **Automation** | Auto-rotation scripts | **4** | Daily, weekly ×2, quarterly |
 | **Knowledge mgmt** | Memory files maintained | **25+** | 3-tier: short / mid / long-term |
 | **Knowledge mgmt** | Log file size reduction | **−93%** | Daily digest automation |
@@ -348,7 +348,7 @@ L7はトークンを削減しない — 課金先を変える（70%をローカ�
 | **セキュリティ** | INC-011/012再発件数 | **0件** | hook導入後の実測値 |
 | **障害管理** | 管理インシデント総数 | **13件** | INC-001〜INC-013 |
 | **障害管理** | CIPによる恒久解消数 | **6件** | CIP-001〜CIP-006 |
-| **自動化** | Scheduledエージェント | **3本** | retirement-countdown / job-digest-daily / weekly-itsm-review |
+| **自動化** | Scheduledエージェント | **3本** | 週次 ITSM レビューほか 2 本 |
 | **自動化** | 自動ローテーションスクリプト | **4本** | 日次・週次×2・季刊 |
 | **知識管理** | メモリファイル数 | **25+件** | 短期/中期/長期の3層 |
 | **知識管理** | AGENT-LOG削減率 | **−93%** | 日次ダイジェスト化による |

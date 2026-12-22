@@ -32,7 +32,7 @@ When a security or reliability incident occurs:
 - Verify branch before any write: `git rev-parse --show-toplevel && git branch --show-current`
 - No direct writes to main/master from a worktree session
 - Hook `worktree-guard.sh` blocks parent-repo writes automatically
-- Hook `pre-commit-secrets.sh` scans staged diff for 16 credential patterns
+- Hook `pre-commit-secrets.sh` scans uncommitted changes for 18 credential patterns
 
 ## Response Standards
 

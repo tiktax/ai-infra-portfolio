@@ -214,7 +214,7 @@ L7 routing estimate: ~70% of calls routed to local model based on observed light
 | Hook | Type | Purpose |
 |------|------|---------|
 | `bash-secret-guard.sh` | PreToolUse | Block credential leak patterns in Bash commands |
-| `pre-commit-secrets.sh` | PreToolUse | Scan for credentials before git commit (gitleaks) |
+| `pre-commit-secrets.sh` | PreToolUse | Scan for credentials before git commit (built-in regex patterns) |
 | `mcp-config-guard.sh` | PreToolUse | Prevent unauthorized MCP config changes |
 | `npm-install-guard.sh` | PreToolUse | Detect typosquatting attack patterns |
 | `worktree-guard.sh` | PreToolUse | Block accidental writes to parent repository |
@@ -445,7 +445,7 @@ L5・L6と積み重ねた複合削減:
 | hook名 | 種別 | 目的 |
 |--------|------|------|
 | `bash-secret-guard.sh` | PreToolUse | Bashコマンド内のcredential漏洩パターンをブロック |
-| `pre-commit-secrets.sh` | PreToolUse | git commit前のcredentialスキャン（gitleaks連携）|
+| `pre-commit-secrets.sh` | PreToolUse | git commit前のcredentialスキャン（自前の正規表現パターン）|
 | `mcp-config-guard.sh` | PreToolUse | MCP設定ファイルの無断変更を防止 |
 | `npm-install-guard.sh` | PreToolUse | typosquatting攻撃パターンの検出 |
 | `worktree-guard.sh` | PreToolUse | 親リポジトリへの誤った書込操作をブロック |

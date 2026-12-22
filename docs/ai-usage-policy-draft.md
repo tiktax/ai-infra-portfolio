@@ -80,10 +80,10 @@ See [`../examples/hooks/bash-secret-guard.sh`](../examples/hooks/bash-secret-gua
 ### 4.2 Pre-commit Automatic Scan
 *ISO/IEC 27001: A.12.1 Operational Procedures and Responsibilities*
 
-gitleaks scans every `git commit` attempt. Commit is blocked if any of the following are detected:
+A Claude Code hook ([`pre-commit-secrets.sh`](../examples/hooks/pre-commit-secrets.sh)) scans every `git add` / `git commit` that Claude Code runs. The command is blocked if any of the following are detected. Commits made outside Claude Code are not covered locally; gitleaks scans them in CI after push.
 
 ```
-Detection patterns (14 types):
+Detection patterns:
 Notion API Key / Anthropic API Key / OpenAI API Key /
 GitHub PAT / Google API Key / Slack Token / AWS Credentials /
 Bearer Token / Private Key / Stripe Key / JWT /
@@ -250,7 +250,7 @@ AIエージェントがツールを呼び出す前に自動検査するhookを�
 
 **4.2 Commit前自動スキャン**（ISO/IEC 27001: A.12.1）
 
-`git commit`実行時にgitleaksで自動スキャン。14種類のパターンを検出したらcommitをブロック。
+Claude Codeが`git add`・`git commit`を実行する前に、フック（`pre-commit-secrets.sh`）が自動スキャン。18種類のパターンのいずれかを検出したらブロックする。Claude Code以外からのcommitは手元では対象外で、push後にCIのgitleaksが検査する。
 
 **4.3 秘密情報管理の標準化**（ISO/IEC 27001: A.9.4）
 

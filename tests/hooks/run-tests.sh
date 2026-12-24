@@ -208,7 +208,7 @@ test_mcp_config_guard() {
 
 test_pre_commit_secrets() {
     echo -e "\n${CYAN}▶ pre-commit-secrets.sh${NC}"
-    echo "  Scans staged git diff for 16 credential patterns before commit"
+    echo "  Scans uncommitted changes for 18 credential patterns before commit"
 
     # pre-commit-secrets depends on 'git diff --cached' output.
     # We test the pattern-matching logic directly by mocking a git environment.
@@ -286,6 +286,51 @@ test_pre_commit_secrets() {
         "allowed secret override comment" \
         "test_key=sk-ant-0000000000000000000000000000test  # allow-secret: test fixture" \
         "pass"
+
+    # --- Secrets that are not staged yet when the hook runs ---
+    # Fake values are assembled at run time so no token-shaped string is committed.
+    local fake="abcdefghijklmnopqrstuvwxyz0123456789"
+
+    # run_worktree_test <desc> <new|tracked> <command> <value> <expected>
+    run_worktree_test() {
+        local desc="$1" kind="$2" command="$3" value="$4" expected="$5"
+        local repo="$TMPDIR_TEST/worktree" output exit_code=0
+        rm -rf "$repo"
+        git init -q "$repo"
+        if [ "$kind" = "tracked" ]; then
+            echo "clean" > "$repo/file.txt"
+            git -C "$repo" add file.txt
+            git -C "$repo" -c user.email=test@example.com -c user.name=Test \
+                -c commit.gpgsign=false commit -qm init
+        fi
+        echo "value=$value" > "$repo/file.txt"
+        output=$(cd "$repo" && printf '{"tool_input":{"command":"%s"}}' "$command" \
+            | bash "$HOOKS_DIR/pre-commit-secrets.sh" 2>&1) || exit_code=$?
+
+        local want=0
+        [ "$expected" = "block" ] && want=2
+        if [ "$exit_code" != "$want" ]; then
+            echo -e "  ${RED}❌ FAIL${NC}   $desc — expected '$expected', got exit $exit_code"
+            ((TOTAL_FAIL++))
+        elif [[ "$output" == *"$value"* ]]; then
+            echo -e "  ${RED}❌ FAIL${NC}   $desc — secret value printed in hook output"
+            ((TOTAL_FAIL++))
+        else
+            echo -e "  ${GREEN}✅ OK${NC}     $desc ($expected)"
+            ((TOTAL_PASS++))
+        fi
+    }
+
+    run_worktree_test "git add && git commit, new file" \
+        new "git add file.txt && git commit -m t" "ghp_$fake" block
+    run_worktree_test "git commit -am, tracked file" \
+        tracked "git commit -am t" "ghp_$fake" block
+    run_worktree_test "OpenAI project key" \
+        new "git add ." "sk-proj-${fake}_x" block
+    run_worktree_test "GitHub app token" \
+        new "git add ." "ghs_$fake" block
+    run_worktree_test "git add && git commit, clean file" \
+        new "git add file.txt && git commit -m t" "hello" pass
 
     # --- Non-commit command (should always pass) ---
     run_hook_test "pre-commit-secrets" \

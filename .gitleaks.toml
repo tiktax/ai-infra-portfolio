@@ -7,6 +7,13 @@ description = "Notion Database/Page UUID"
 regex = '''[0-9a-f]{32}'''
 keywords = ["notion"]
 
+  # commit c995054 added a public notion.so page URL to docs/achievements.md (since removed).
+  # Limited to this rule, commit and file; every other rule still scans the commit.
+  [[rules.allowlists]]
+  condition = "AND"
+  commits = ["c995054045533b3ff74048a7db1e5f46d87be433"]
+  paths = ['''^docs/achievements\.md$''']
+
 [[rules]]
 id = "icloud-path"
 description = "iCloud vault path"
@@ -16,29 +23,12 @@ regex = '''iCloud~[a-zA-Z~]+'''
 id = "os-username"
 description = "OS username in path"
 regex = '''/Users/[a-zA-Z][a-zA-Z0-9_-]{2,}/'''
-allowlist.regexes = ['''<username>''', '''<home>''']
 
-[[rules]]
-id = "local-ip-port"
-description = "Localhost service endpoint"
-regex = '''127\.0\.0\.1:[0-9]{4,5}'''
-
-[allowlist]
+# Do not exclude whole files or directories such as README.md, tests/ or samples/:
+# real secrets land there too. Register a false positive by fingerprint in .gitleaksignore.
+[[allowlists]]
 paths = [
-  ".gitleaks.toml",
-  "README.md",
-  "tests/",
-  "samples/",
+  '''^\.gitleaks\.toml$''',
   '''.*__pycache__.*''',   # compiled Python bytecode (gitignored, not committed)
   '''.*\.pyc$''',
-]
-regexes = [
-  '''127\.0\.0\.1:[0-9]{4,5}''',                      # test payloads, not real endpoints
-  '''key_fingerprint['":\s]+[a-f0-9]{16,}''',          # ECDSA pubkey fingerprint (SHA-256 of PEM)
-]
-# Notion page/database URLs referenced in docs are public identifiers, not credentials.
-# notion-db-id rule fires on the 32-char hex UUID in notion.so URLs.
-# commit c995054 added a notion.so URL to docs/achievements.md (since removed).
-commits = [
-  "c995054045533b3ff74048a7db1e5f46d87be433",
 ]

@@ -51,7 +51,7 @@ Tests run automatically on every push via GitHub Actions (`.github/workflows/sec
 | `bash-secret-guard` | 9 | 7 | ✅ |
 | `npm-install-guard` | 1 | 2 | ✅ |
 | `mcp-config-guard` | 4 | 5 | ✅ |
-| `pre-commit-secrets` | 4 | 3 | ✅ |
+| `pre-commit-secrets` | 8 | 5 | ✅ |
 | `worktree-guard` | 0* | 5 | ✅ |
 
 *worktree-guard block cases require a specific git environment (parent repo + main branch).

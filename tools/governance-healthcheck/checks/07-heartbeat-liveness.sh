@@ -16,9 +16,9 @@ if [ ! -f "$SENTINEL" ]; then
   exit 0
 fi
 
-# sentinel の日時パースと経過時間計算
+# sentinel の日時パースと経過時間計算（末尾 Z = UTC なので -u で読む）
 last_ts=$(cat "$SENTINEL" | tr -d '\n' 2>/dev/null || true)
-last_epoch=$(date -j -f "%Y-%m-%dT%H:%M:%SZ" "$last_ts" "+%s" 2>/dev/null || true)
+last_epoch=$(date -j -u -f "%Y-%m-%dT%H:%M:%SZ" "$last_ts" "+%s" 2>/dev/null || true)
 now_epoch=$(date +%s)
 
 if [ -z "$last_epoch" ]; then

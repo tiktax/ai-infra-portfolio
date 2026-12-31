@@ -41,14 +41,14 @@ run_hook_test() {
 
     if [ "$expected" = "block" ] && [ "$exit_code" = "2" ]; then
         echo -e "  ${GREEN}✅ BLOCK${NC}  $desc"
-        ((TOTAL_PASS++))
+        TOTAL_PASS=$((TOTAL_PASS + 1))
     elif [ "$expected" = "pass" ] && [ "$exit_code" = "0" ]; then
         echo -e "  ${GREEN}✅ PASS${NC}   $desc"
-        ((TOTAL_PASS++))
+        TOTAL_PASS=$((TOTAL_PASS + 1))
     else
         echo -e "  ${RED}❌ FAIL${NC}   $desc"
         echo -e "     Expected: $expected | Got exit code: $exit_code"
-        ((TOTAL_FAIL++))
+        TOTAL_FAIL=$((TOTAL_FAIL + 1))
     fi
 }
 
@@ -222,6 +222,9 @@ test_pre_commit_secrets() {
     git -C "$TMPDIR_TEST" config user.email "test@example.com"
     git -C "$TMPDIR_TEST" config user.name "Test"
 
+    # Fake values are assembled at run time so no token-shaped string is committed.
+    local fake="abcdefghijklmnopqrstuvwxyz0123456789"
+
     run_staged_test() {
         local desc="$1"
         local file_content="$2"
@@ -240,13 +243,13 @@ test_pre_commit_secrets() {
 
         if [ "$expected" = "block" ] && [ "$exit_code" = "2" ]; then
             echo -e "  ${GREEN}✅ BLOCK${NC}  $desc"
-            ((TOTAL_PASS++))
+            TOTAL_PASS=$((TOTAL_PASS + 1))
         elif [ "$expected" = "pass" ] && [ "$exit_code" = "0" ]; then
             echo -e "  ${GREEN}✅ PASS${NC}   $desc"
-            ((TOTAL_PASS++))
+            TOTAL_PASS=$((TOTAL_PASS + 1))
         else
             echo -e "  ${RED}❌ FAIL${NC}   $desc — expected '$expected', got exit $exit_code"
-            ((TOTAL_FAIL++))
+            TOTAL_FAIL=$((TOTAL_FAIL + 1))
         fi
     }
 
@@ -258,7 +261,7 @@ test_pre_commit_secrets() {
 
     run_staged_test \
         "GitHub PAT in staged file" \
-        "token=ghp_abcdefghijklmnopqrstuvwxyz123456" \
+        "token=ghp_$fake" \
         "block"
 
     run_staged_test \
@@ -288,9 +291,6 @@ test_pre_commit_secrets() {
         "pass"
 
     # --- Secrets that are not staged yet when the hook runs ---
-    # Fake values are assembled at run time so no token-shaped string is committed.
-    local fake="abcdefghijklmnopqrstuvwxyz0123456789"
-
     # run_worktree_test <desc> <new|tracked> <command> <value> <expected>
     run_worktree_test() {
         local desc="$1" kind="$2" command="$3" value="$4" expected="$5"
@@ -311,13 +311,13 @@ test_pre_commit_secrets() {
         [ "$expected" = "block" ] && want=2
         if [ "$exit_code" != "$want" ]; then
             echo -e "  ${RED}❌ FAIL${NC}   $desc — expected '$expected', got exit $exit_code"
-            ((TOTAL_FAIL++))
+            TOTAL_FAIL=$((TOTAL_FAIL + 1))
         elif [[ "$output" == *"$value"* ]]; then
             echo -e "  ${RED}❌ FAIL${NC}   $desc — secret value printed in hook output"
-            ((TOTAL_FAIL++))
+            TOTAL_FAIL=$((TOTAL_FAIL + 1))
         else
             echo -e "  ${GREEN}✅ OK${NC}     $desc ($expected)"
-            ((TOTAL_PASS++))
+            TOTAL_PASS=$((TOTAL_PASS + 1))
         fi
     }
 
